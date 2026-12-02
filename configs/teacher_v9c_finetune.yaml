@@ -1,0 +1,19 @@
+# Fine-tune yolov9-c (with its PGI aux branch, like train_dual.py) on a custom dataset to use as teacher.
+#   make baseline CFG=configs/teacher_v9c_finetune.yaml ARGS="data=path/to/data.yaml"
+#   make reparam  WEIGHTS=runs/train/teacher_v9c_finetune/weights/best.pt   # optional, ~2x cheaper teacher
+# Then point teacher.weight at best-converted.pt (or best.pt: only its main branch is used).
+_base_: base.yaml
+name: teacher_v9c_finetune
+
+data: data/coco128/data.yaml
+
+student:
+  cfg: yolov9/models/detect/yolov9-c.yaml
+  weight: weights/yolov9-c.pt
+
+train:
+  epochs: 100
+  batch_size: 16
+
+kd:
+  enable: false

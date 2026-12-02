@@ -1,0 +1,27 @@
+# Smoke test (`make smoke`): 2 epochs, all loss types on. mAP is not meaningful.
+# Weights are all 1.0 just to exercise the code, so check_compat will warn about loss scale.
+_base_: yolov9c_to_s.yaml
+name: smoke_coco128
+
+data: data/coco128/data.yaml
+
+train:
+  epochs: 2
+  batch_size: 16
+  workers: 4
+  close_mosaic: 1               # exercise the mosaic switch in the last epoch
+
+kd:
+  warmup_epochs: 1
+  log_every_n_steps: 1
+  losses:
+    - type: logit
+      weight: 1.0
+    - type: cwd
+      weight: 1.0
+      student_layers: [P3, P4, P5]
+      teacher_layers: [P3, P4, P5]
+    - type: mgd
+      weight: 1.0
+      student_layers: [P5]
+      teacher_layers: [P5]

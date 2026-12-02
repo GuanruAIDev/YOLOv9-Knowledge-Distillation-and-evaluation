@@ -1,0 +1,50 @@
+# Defaults for all keys. Other configs inherit via `_base_: base.yaml`.
+# Paths are relative to the repo root.
+
+name: base
+out_dir: runs/train
+
+data: data/coco128/data.yaml    # yolov9 data yaml format
+hyp: yolov9/data/hyps/hyp.scratch-high.yaml
+hyp_overrides: {}               # e.g. {lr0: 0.005, mixup: 0.0}
+
+student:
+  cfg: yolov9/models/detect/yolov9-s.yaml   # yolov9-* = PGI (dual head), gelan-* = single head
+  weight: true                  # true: weights/<cfg stem>.pt, null: from scratch, or a path
+
+teacher:
+  weight: true                  # true: weights/yolov9-c-converted.pt (COCO). Use your own for custom data
+  half: true
+
+train:
+  epochs: 300
+  batch_size: 32                # global batch
+  img_size: [640, 640]          # [train, test]
+  device: "0"                   # multi-GPU: "0,1" and `make train GPUS=2`
+  workers: 8
+  optimizer: SGD                # SGD | Adam | AdamW | LION
+  lr_schedule: linear           # linear | cos | flat_cos | fixed
+  close_mosaic: 15              # mosaic off for the last N epochs (upstream README uses 15)
+  label_smoothing: 0.0
+  cache_images: false
+  rect: false
+  multi_scale: false
+  sync_bn: false
+  freeze: 0
+  warmup_min_iters: 100
+  clip_grad_norm: 10.0
+  deterministic: true
+  test_every: 1
+  seed: 0
+  resume: null                  # runs/train/<name>/weights/last.pt
+
+kd:
+  enable: true
+  warmup_epochs: 3
+  log_every_n_steps: 10
+  # - type: logit | cwd | mgd | mimic
+  #   weight: 1.0
+  #   name: optional, needed if the same type is used twice
+  #   student_layers / teacher_layers: feature losses only, P3/P4/P5 or layer index
+  #   args: {...}  passed to the loss constructor
+  losses: []

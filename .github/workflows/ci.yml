@@ -1,0 +1,22 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: install
+        run: |
+          sed -E 's/^(torch|torchvision)==([0-9.]+)$/\1==\2+cpu/' requirements.txt > /tmp/req-cpu.txt
+          pip install -r /tmp/req-cpu.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install --no-deps -e .
+      - name: tests
+        run: python -m pytest tests -q

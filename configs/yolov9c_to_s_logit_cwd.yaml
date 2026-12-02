@@ -1,0 +1,14 @@
+# logit + CWD on P3-P5 (main-branch neck outputs: yolov9-s 15/18/21, yolov9-c-converted 15/18/21)
+# CWD scale varies a lot per dataset, run `make check` to pick the weight.
+_base_: yolov9c_to_s.yaml
+name: v9c_to_s_logit_cwd
+
+kd:
+  losses:
+    - type: logit
+      weight: 1.0
+    - type: cwd
+      weight: 0.05
+      student_layers: [P3, P4, P5]
+      teacher_layers: [P3, P4, P5]
+      args: {tau: 1.0}

@@ -1,0 +1,8 @@
+runs/
+data/
+weights/
+**/__pycache__/
+**/*.egg-info/
+.git/
+*.ckpt
+*.onnx

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yolov9-kd"
+version = "0.1.0"
+description = "Knowledge distillation for YOLOv9"
+requires-python = ">=3.10"
+dependencies = []  # see requirements.txt
+
+[tool.setuptools.packages.find]
+include = ["kd*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning", "ignore::FutureWarning"]

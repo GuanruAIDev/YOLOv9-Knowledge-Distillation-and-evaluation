@@ -1,0 +1,24 @@
+# yolov9-c -> yolov9-s, logit KD (default)
+# Teacher: yolov9-c-converted.pt (deploy form of yolov9-c, aux branch already removed).
+# Student: yolov9-s with its PGI auxiliary branch, trained like train_dual.py; KD targets the
+# main branch, and the aux branch at `aux` x the weight. Deploy with `make reparam`.
+#
+# For custom data, teacher.weight must be a yolov9 trained on the same classes
+# (see teacher_v9c_finetune.yaml).
+_base_: base.yaml
+name: v9c_to_s_logit
+
+data: data/coco128/data.yaml
+
+student:
+  cfg: yolov9/models/detect/yolov9-s.yaml
+  weight: true                  # weights/yolov9-s.pt
+
+teacher:
+  weight: yolov9-c-converted.pt
+
+kd:
+  losses:
+    - type: logit
+      weight: 1.0
+      args: {cls: 1.0, box: 1.0, temperature: 1.0, box_temperature: 1.0, aux: 0.25}

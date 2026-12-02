@@ -1,0 +1,12 @@
+/runs/
+/data/
+/weights/
+*.ckpt
+*.onnx
+*_fused.pt
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.torchscript.pt*
+.claude/scheduled_tasks.lock
+.ipynb_checkpoints/

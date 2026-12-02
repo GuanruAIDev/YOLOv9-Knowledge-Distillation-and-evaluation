@@ -1,0 +1,21 @@
+# yolov9-c -> yolov9-t, logit KD, single-head student
+# Only the deploy form of yolov9-t was released (yolov9-t-converted.pt, = gelan-t architecture),
+# so the student is gelan-t initialised from it and trained like train.py (no PGI aux branch).
+# For a PGI tiny student from scratch: student.cfg=yolov9/models/detect/yolov9-t.yaml student.weight=null
+_base_: base.yaml
+name: v9c_to_t_logit
+
+data: data/coco128/data.yaml
+
+student:
+  cfg: yolov9/models/detect/gelan-t.yaml
+  weight: yolov9-t-converted.pt
+
+teacher:
+  weight: yolov9-c-converted.pt
+
+kd:
+  losses:
+    - type: logit
+      weight: 1.0
+      args: {cls: 1.0, box: 1.0, temperature: 1.0, box_temperature: 1.0}
